@@ -1,19 +1,19 @@
 {
   "version": 1,
   "strategy": "SMA50/200+ADX14>=30",
-  "last_processed_time": 1796994000.0,
-  "capital": "19.760400000",
-  "weekly_loss": "0",
+  "last_processed_time": 1797055200.0,
+  "capital": "19.52654081600000",
+  "weekly_loss": "0.23385918400000",
   "week_id": "2026-W50",
-  "position_size": "9.760400000",
-  "entry_price": "46646.38000000",
-  "stop_price": "45713.4524000000",
-  "entry_time": "2026-12-11T04:00:00+00:00",
-  "in_position": true,
+  "position_size": "0",
+  "entry_price": "0",
+  "stop_price": "0",
+  "entry_time": null,
+  "in_position": false,
   "pending_entry": false,
   "pending_exit": false,
   "peak_equity": "20.00",
-  "max_drawdown": "0.0184724337424769081759399125",
+  "max_drawdown": "0.023672959200",
   "trades": [
     {
       "time": "2026-11-05T14:00:00+00:00",
@@ -27,6 +27,19 @@
       "net": "-0.239600000",
       "capital": "19.760400000",
       "weekly_loss_after_trade": "0.239600000"
+    },
+    {
+      "time": "2026-12-11T14:00:00+00:00",
+      "reason": "Stop loss",
+      "entry_time": "2026-12-11T04:00:00+00:00",
+      "entry": "46646.38000000",
+      "exit": "45713.4524000000",
+      "size": "9.760400000",
+      "gross": "-0.19520800000",
+      "costs": "0.03865118400000",
+      "net": "-0.23385918400000",
+      "capital": "19.52654081600000",
+      "weekly_loss_after_trade": "0.23385918400000"
     }
   ]
 }
