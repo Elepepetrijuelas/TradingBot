@@ -1,7 +1,7 @@
 {
   "version": 1,
   "strategy": "SMA50/200+ADX14>=30",
-  "last_processed_time": 1797055200.0,
+  "last_processed_time": 1797112800.0,
   "capital": "19.52654081600000",
   "weekly_loss": "0.23385918400000",
   "week_id": "2026-W50",
