@@ -40,6 +40,9 @@ jobs:
           git add data/forward_validation_BTCUSDT_1h.csv
           git add data/paper_trader_state.json
           git add data/paper_trader_trades.csv
+          if [ -f data/paper_run_reports.jsonl ]; then
+            git add data/paper_run_reports.jsonl
+          fi
 
           if ! git diff --cached --quiet; then
             git commit -m "Update paper trading data"

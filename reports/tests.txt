@@ -1,0 +1,69 @@
+test_adx_resets_after_hourly_gap (test_backtest_engine_integrity.TestBacktestEngineIntegrity.test_adx_resets_after_hourly_gap) ... ok
+test_loss_is_recorded_in_week_of_trade_close (test_backtest_engine_integrity.TestBacktestEngineIntegrity.test_loss_is_recorded_in_week_of_trade_close) ... ok
+test_segment_starts_detects_hourly_gap (test_backtest_engine_integrity.TestBacktestEngineIntegrity.test_segment_starts_detects_hourly_gap) ... ok
+test_segmented_moving_average_resets_after_gap (test_backtest_engine_integrity.TestBacktestEngineIntegrity.test_segmented_moving_average_resets_after_gap) ... ok
+test_cross_and_adx_boundary (test_paper_diagnostics.SignalTests.test_cross_and_adx_boundary) ... ok
+test_duplicate_batch_is_rejected (test_paper_diagnostics.SignalTests.test_duplicate_batch_is_rejected) ... ok
+test_entry_threshold (test_paper_diagnostics.SignalTests.test_entry_threshold) ... ok
+test_gap_resets_cross (test_paper_diagnostics.SignalTests.test_gap_resets_cross) ... ok
+test_incomplete_hour_not_saved (test_paper_diagnostics.SignalTests.test_incomplete_hour_not_saved) ... ok
+test_missing_download_is_not_no_signal (test_paper_diagnostics.SignalTests.test_missing_download_is_not_no_signal) ... ok
+test_corrupt_or_incoherent_state_is_rejected (test_paper_trader.PaperTraderPersistenceTests.test_corrupt_or_incoherent_state_is_rejected) ... ok
+test_failed_ledger_replace_preserves_previous_file (test_paper_trader.PaperTraderPersistenceTests.test_failed_ledger_replace_preserves_previous_file) ... ok
+test_failed_state_replace_preserves_previous_file (test_paper_trader.PaperTraderPersistenceTests.test_failed_state_replace_preserves_previous_file) ... ok
+test_ledger_is_reconstructed_from_state_trades (test_paper_trader.PaperTraderPersistenceTests.test_ledger_is_reconstructed_from_state_trades) ... ok
+test_open_position_is_recovered (test_paper_trader.PaperTraderPersistenceTests.test_open_position_is_recovered) ... ok
+test_run_once_rebuilds_ledger_before_fetching_candles (test_paper_trader.PaperTraderPersistenceTests.test_run_once_rebuilds_ledger_before_fetching_candles) ... ok
+test_state_is_saved_and_loaded (test_paper_trader.PaperTraderPersistenceTests.test_state_is_saved_and_loaded) ... ok
+test_saved_partial_loss_reduces_remaining_risk (test_risk_integration.TestRiskIntegration.test_saved_partial_loss_reduces_remaining_risk) ... ok
+test_saved_weekly_limit_blocks_position_calculation (test_risk_integration.TestRiskIntegration.test_saved_weekly_limit_blocks_position_calculation) ... ok
+test_saved_weekly_limit_blocks_trade_validation (test_risk_integration.TestRiskIntegration.test_saved_weekly_limit_blocks_trade_validation) ... ok
+test_balance_at_reserve_cannot_fund_trade (test_risk_manager.TestRiskManager.test_balance_at_reserve_cannot_fund_trade) ... ok
+test_calculated_position_respects_risk_limit (test_risk_manager.TestRiskManager.test_calculated_position_respects_risk_limit) ... ok
+test_exact_risk_limit_is_allowed (test_risk_manager.TestRiskManager.test_exact_risk_limit_is_allowed) ... ok
+test_excessive_risk_is_rejected (test_risk_manager.TestRiskManager.test_excessive_risk_is_rejected) ... ok
+test_fees_and_slippage_are_included (test_risk_manager.TestRiskManager.test_fees_and_slippage_are_included) ... ok
+test_invalid_stop_is_rejected (test_risk_manager.TestRiskManager.test_invalid_stop_is_rejected) ... ok
+test_negative_values_are_rejected (test_risk_manager.TestRiskManager.test_negative_values_are_rejected) ... ok
+test_negative_weekly_loss_is_rejected (test_risk_manager.TestRiskManager.test_negative_weekly_loss_is_rejected) ... ok
+test_protected_reserve_cannot_be_used (test_risk_manager.TestRiskManager.test_protected_reserve_cannot_be_used) ... ok
+test_valid_trade_is_accepted (test_risk_manager.TestRiskManager.test_valid_trade_is_accepted) ... ok
+test_weekly_loss_exactly_at_limit_is_rejected (test_risk_manager.TestRiskManager.test_weekly_loss_exactly_at_limit_is_rejected) ... ok
+test_weekly_loss_just_below_limit_is_allowed (test_risk_manager.TestRiskManager.test_weekly_loss_just_below_limit_is_allowed) ... ok
+test_weekly_loss_limit_blocks_trade (test_risk_manager.TestRiskManager.test_weekly_loss_limit_blocks_trade) ... ok
+test_weekly_loss_reaching_limit_is_rejected (test_risk_manager.TestRiskManager.test_weekly_loss_reaching_limit_is_rejected) ... ok
+test_losing_trade_reduces_balance (test_simulator.TestSimulator.test_losing_trade_reduces_balance) ... ok
+test_nonpositive_exit_price_is_rejected (test_simulator.TestSimulator.test_nonpositive_exit_price_is_rejected) ... ok
+test_profitable_trade_increases_balance (test_simulator.TestSimulator.test_profitable_trade_increases_balance) ... ok
+test_simulation_does_not_modify_persistent_weekly_state (test_simulator.TestSimulator.test_simulation_does_not_modify_persistent_weekly_state) ... ok
+test_weekly_limit_blocks_new_trade (test_simulator.TestSimulator.test_weekly_limit_blocks_new_trade) ... ok
+test_block_persists_after_reload (test_weekly_guard.TestWeeklyGuard.test_block_persists_after_reload) ... ok
+test_corrupted_state_fails_closed (test_weekly_guard.TestWeeklyGuard.test_corrupted_state_fails_closed) ... ok
+test_initial_state_allows_trading (test_weekly_guard.TestWeeklyGuard.test_initial_state_allows_trading) ... ok
+test_invalid_loss_is_rejected (test_weekly_guard.TestWeeklyGuard.test_invalid_loss_is_rejected) ... ok
+test_loss_is_recorded (test_weekly_guard.TestWeeklyGuard.test_loss_is_recorded) ... ok
+test_new_week_resets_weekly_loss (test_weekly_guard.TestWeeklyGuard.test_new_week_resets_weekly_loss) ... ok
+test_reaching_weekly_limit_blocks_trading (test_weekly_guard.TestWeeklyGuard.test_reaching_weekly_limit_blocks_trading) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.111s
+
+OK
+=== PAPER TRADER BTCUSDT SPOT ===
+Modo: simulación; no envía órdenes y no usa API keys.
+Estrategia fija: SMA 50/200 + ADX 14 >= 30
+Velas públicas nuevas descargadas: 0
+Velas cerradas procesadas ahora: 0
+Señales: alcistas=0 bajistas=0 aceptadas=0
+Rechazos: []
+Entradas=0 cierres=0 stops=0
+Estado: WARNING Sin historial previo de informes de ejecución.
+No hubo entradas ni salidas simuladas nuevas.
+Operaciones cerradas: 0
+Saldo simulado: $20.0000
+Pérdida semanal simulada: $0.0000 / $2.00
+Drawdown máximo simulado: 0.00%
+Posición simulada abierta: No
+Estado: <repo>\.test_tmp\tmpjxc5igjj\paper_state.json
+Registro de operaciones: <repo>\.test_tmp\tmpjxc5igjj\paper_trades.csv
+

@@ -412,6 +412,7 @@ def run_backtest(
 
     position_size = ZERO
     entry_price = ZERO
+    entry_time = None
     stop_price = ZERO
     in_position = False
 
@@ -441,7 +442,7 @@ def run_backtest(
 
     def close_position(exit_price, timestamp, reason):
         nonlocal capital, weekly_loss
-        nonlocal position_size, entry_price, stop_price, in_position
+        nonlocal position_size, entry_price, stop_price, in_position, entry_time
 
         gross_pnl = position_size * (
             exit_price / entry_price - ONE
@@ -460,6 +461,7 @@ def run_backtest(
 
         trades.append({
             "time": timestamp,
+            "entry_time": entry_time,
             "reason": reason,
             "entry": entry_price,
             "exit": exit_price,
@@ -473,11 +475,12 @@ def run_backtest(
 
         position_size = ZERO
         entry_price = ZERO
+        entry_time = None
         stop_price = ZERO
         in_position = False
 
-    def open_position(price):
-        nonlocal position_size, entry_price, stop_price, in_position
+    def open_position(price, timestamp):
+        nonlocal position_size, entry_price, stop_price, in_position, entry_time
 
         size = position_size_for_backtest(
             capital=capital,
@@ -490,6 +493,7 @@ def run_backtest(
 
         position_size = size
         entry_price = price
+        entry_time = timestamp
         stop_price = entry_price * (ONE - STOP_LOSS_PCT)
         in_position = True
 
@@ -548,7 +552,7 @@ def run_backtest(
             and pending_entry
             and weekly_loss < WEEKLY_LOSS_LIMIT
         ):
-            open_position(candle["open"])
+            open_position(candle["open"], timestamp)
 
             if in_position and candle["low"] <= stop_price:
                 update_drawdown(candle["high"])

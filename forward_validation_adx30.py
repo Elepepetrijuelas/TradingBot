@@ -169,6 +169,9 @@ def fetch_batch(start_ms, end_ms):
 
 
 def download_closed_candles(context_end, cached, now):
+    if now.tzinfo is None:
+        raise ValueError("La fecha de consulta debe incluir zona horaria.")
+    now = now.astimezone(timezone.utc)
     cursor_time = first_missing_time(context_end, cached)
     cursor_ms = int(cursor_time.timestamp() * 1000)
     end_ms = int(now.timestamp() * 1000) - 1
@@ -182,11 +185,17 @@ def download_closed_candles(context_end, cached, now):
         encountered_open_candle = False
         latest_open_ms = None
 
+        batch_times = set()
         for row in batch:
             if len(row) < 7:
                 raise ValueError("Binance devolvió una vela incompleta.")
             open_ms = int(row[0])
             close_ms = int(row[6])
+            if open_ms % HOUR_MS or close_ms != open_ms + HOUR_MS - 1:
+                raise ValueError("Binance devolvió una vela fuera de la hora UTC esperada.")
+            if open_ms in batch_times or open_ms < cursor_ms:
+                raise ValueError("Binance devolvió velas duplicadas o anteriores al cursor.")
+            batch_times.add(open_ms)
             latest_open_ms = open_ms if latest_open_ms is None else max(latest_open_ms, open_ms)
 
             # Do not save an hour until Binance says the full candle has closed.
@@ -217,6 +226,13 @@ def download_closed_candles(context_end, cached, now):
         cursor_ms = latest_open_ms + HOUR_MS
         time.sleep(0.2)
 
+    # Una respuesta vacía o truncada no demuestra que no haya señales.
+    latest_expected = now.replace(minute=0, second=0, microsecond=0) - HOUR
+    if latest_expected > context_end and latest_expected not in cached:
+        raise RuntimeError(
+            f"Datos atrasados: falta la última vela cerrada {latest_expected.isoformat()}. "
+            "No se avanzará el procesamiento."
+        )
     if newly_seen:
         save_forward_candles(cached)
     return newly_seen

@@ -1,0 +1,112 @@
+{
+  "scope": "Reproducción de estrategia fija sobre velas guardadas, sin modificar estado.",
+  "last_candle": "2026-12-27T19:00:00+00:00",
+  "candles": 1364,
+  "up": 7,
+  "down": 6,
+  "eligible": 2,
+  "adx_rejected": 5,
+  "opens": 2,
+  "stops": 2,
+  "risk_rejected": 0,
+  "closed": 2,
+  "capital": "19.52654081600000",
+  "return_pct": "-2.367295920000",
+  "max_drawdown_pct": "2.367295920000",
+  "wins": 0,
+  "losses": 2,
+  "matches_saved_state": true,
+  "signals": [
+    {
+      "time": "2026-11-05T08:00:00+00:00",
+      "up": true,
+      "down": false,
+      "adx": "36.09273463530693141828971811",
+      "events": []
+    },
+    {
+      "time": "2026-11-06T18:00:00+00:00",
+      "up": false,
+      "down": true,
+      "adx": "48.80876349259824746770653701",
+      "events": []
+    },
+    {
+      "time": "2026-11-27T14:00:00+00:00",
+      "up": true,
+      "down": false,
+      "adx": "27.72409768261838904840256344",
+      "events": []
+    },
+    {
+      "time": "2026-11-29T02:00:00+00:00",
+      "up": false,
+      "down": true,
+      "adx": "37.35611160799452671099045376",
+      "events": []
+    },
+    {
+      "time": "2026-12-02T13:00:00+00:00",
+      "up": true,
+      "down": false,
+      "adx": "16.47445635972116904753799612",
+      "events": []
+    },
+    {
+      "time": "2026-12-03T07:00:00+00:00",
+      "up": false,
+      "down": true,
+      "adx": "23.71802589657199284866145271",
+      "events": []
+    },
+    {
+      "time": "2026-12-11T03:00:00+00:00",
+      "up": true,
+      "down": false,
+      "adx": "33.27620092947989317331948536",
+      "events": []
+    },
+    {
+      "time": "2026-12-12T01:00:00+00:00",
+      "up": false,
+      "down": true,
+      "adx": "29.96236389217876609488147074",
+      "events": []
+    },
+    {
+      "time": "2026-12-12T11:00:00+00:00",
+      "up": true,
+      "down": false,
+      "adx": "25.35115589419175026607025206",
+      "events": []
+    },
+    {
+      "time": "2026-12-14T19:00:00+00:00",
+      "up": false,
+      "down": true,
+      "adx": "21.24904726244223021472075534",
+      "events": []
+    },
+    {
+      "time": "2026-12-20T04:00:00+00:00",
+      "up": true,
+      "down": false,
+      "adx": "24.79984836860933795236753306",
+      "events": []
+    },
+    {
+      "time": "2026-12-22T14:00:00+00:00",
+      "up": false,
+      "down": true,
+      "adx": "18.59207465269424688293005531",
+      "events": []
+    },
+    {
+      "time": "2026-12-23T00:00:00+00:00",
+      "up": true,
+      "down": false,
+      "adx": "28.28318963759878114806980962",
+      "events": []
+    }
+  ]
+}

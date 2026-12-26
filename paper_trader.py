@@ -404,6 +404,19 @@ def open_simulated_position(state, candle):
     return True
 
 
+def signal_at(closes, index, segment_starts, adx_values):
+    """Señales al cierre; sólo utiliza medias e indicadores hasta index."""
+    if index <= 0 or segment_starts[index - 1] != segment_starts[index]:
+        return False, False, None
+    fast = engine._segmented_moving_average(closes, FAST_PERIOD, index, segment_starts)
+    slow = engine._segmented_moving_average(closes, SLOW_PERIOD, index, segment_starts)
+    prev_fast = engine._segmented_moving_average(closes, FAST_PERIOD, index - 1, segment_starts)
+    prev_slow = engine._segmented_moving_average(closes, SLOW_PERIOD, index - 1, segment_starts)
+    if any(v is None for v in (fast, slow, prev_fast, prev_slow)):
+        return False, False, adx_values[index]
+    return prev_fast <= prev_slow and fast > slow, prev_fast >= prev_slow and fast < slow, adx_values[index]
+
+
 def process_candle(state, candles, closes, index, segment_starts, adx_values):
     candle = candles[index]
     timestamp = candle["time"]
@@ -459,56 +472,26 @@ def process_candle(state, candles, closes, index, segment_starts, adx_values):
             else:
                 mark_equity(state, candle["high"])
                 mark_equity(state, candle["low"])
+        else:
+            events.append("entrada rechazada: presupuesto o límite de riesgo")
+    elif not state["in_position"] and state["pending_entry"]:
+        events.append("entrada rechazada: límite semanal")
 
     mark_equity(state, candle["close"])
 
-    fast_now = engine._segmented_moving_average(
-        closes, FAST_PERIOD, index, segment_starts
-    )
-    slow_now = engine._segmented_moving_average(
-        closes, SLOW_PERIOD, index, segment_starts
-    )
-    fast_prev = (
-        engine._segmented_moving_average(
-            closes, FAST_PERIOD, index - 1, segment_starts
-        )
-        if index > 0 and segment_starts[index - 1] == segment_starts[index]
-        else None
-    )
-    slow_prev = (
-        engine._segmented_moving_average(
-            closes, SLOW_PERIOD, index - 1, segment_starts
-        )
-        if index > 0 and segment_starts[index - 1] == segment_starts[index]
-        else None
-    )
-
-    state["pending_entry"] = (
-        fast_prev is not None
-        and slow_prev is not None
-        and fast_now is not None
-        and slow_now is not None
-        and fast_prev <= slow_prev
-        and fast_now > slow_now
-        and adx_values[index] is not None
-        and adx_values[index] >= ADX_THRESHOLD
-    )
-    state["pending_exit"] = (
-        fast_prev is not None
-        and slow_prev is not None
-        and fast_now is not None
-        and slow_now is not None
-        and fast_prev >= slow_prev
-        and fast_now < slow_now
-    )
+    up, down, adx = signal_at(closes, index, segment_starts, adx_values)
+    state["pending_entry"] = bool(not state["in_position"] and up and adx is not None and adx >= ADX_THRESHOLD)
+    state["pending_exit"] = bool(state["in_position"] and down)
     state["last_processed_time"] = timestamp.timestamp()
     return events
 
 
-def process_new_candles(state, candles):
+def process_new_candles(state, candles, diagnostics=None):
     last_processed = datetime.fromtimestamp(
         state["last_processed_time"], tz=timezone.utc
     )
+    if last_processed >= PAPER_START and not any(c["time"] == last_processed for c in candles):
+        raise ValueError("La última vela procesada no está en los datos; se requiere recuperación.")
     indexes = [
         index for index, candle in enumerate(candles)
         if PAPER_START <= candle["time"] and candle["time"] > last_processed
@@ -524,6 +507,8 @@ def process_new_candles(state, candles):
 
     for index in indexes:
         candle = candles[index]
+        if index and candles[index - 1]["time"] != datetime.fromtimestamp(state["last_processed_time"], tz=timezone.utc):
+            raise ValueError("Faltan velas desde el último timestamp procesado.")
         if index == 0 or candles[index - 1]["time"] + data_feed.HOUR != candle["time"]:
             raise ValueError(
                 f"Hueco de datos antes de {candle['time'].isoformat()}; "
@@ -537,6 +522,22 @@ def process_new_candles(state, candles):
             segment_starts,
             adx_values,
         )
+        if diagnostics is not None:
+            up, down, adx = signal_at(closes, index, segment_starts, adx_values)
+            diagnostics["up"] += int(up)
+            diagnostics["down"] += int(down)
+            if up:
+                if adx is None or adx < ADX_THRESHOLD:
+                    diagnostics["rejected"].append({"time": candle["time"].isoformat(), "reason": "ADX", "adx": str(adx)})
+                elif state["in_position"]:
+                    diagnostics["rejected"].append({"time": candle["time"].isoformat(), "reason": "posición abierta"})
+                else:
+                    diagnostics["accepted"] += 1
+            diagnostics["opens"] += sum(e.startswith("entrada simulada") for e in events)
+            diagnostics["stops"] += sum(e.startswith("stop") for e in events)
+            for event in events:
+                if event.startswith("entrada rechazada"):
+                    diagnostics["rejected"].append({"time": candle["time"].isoformat(), "reason": event})
         save_state(state)
         processed += 1
         if events:
@@ -572,7 +573,9 @@ def run_once(offline=False):
         )
     forward = [cached[when] for when in sorted(cached)]
     candles = data_feed.verify_contiguous(context, forward)
-    processed, events = process_new_candles(state, candles)
+    diagnostics = {"up": 0, "down": 0, "accepted": 0, "rejected": [], "opens": 0, "stops": 0}
+    before_trades = len(state["trades"])
+    processed, events = process_new_candles(state, candles, diagnostics)
     save_trade_ledger(state["trades"])
 
     print("=== PAPER TRADER BTCUSDT SPOT ===")
@@ -580,6 +583,44 @@ def run_once(offline=False):
     print(f"Estrategia fija: SMA {FAST_PERIOD}/{SLOW_PERIOD} + ADX {ADX_PERIOD} >= {ADX_THRESHOLD}")
     print(f"Velas públicas nuevas descargadas: {added}")
     print(f"Velas cerradas procesadas ahora: {processed}")
+    print(f"Señales: alcistas={diagnostics['up']} bajistas={diagnostics['down']} aceptadas={diagnostics['accepted']}")
+    print(f"Rechazos: {json.dumps(diagnostics['rejected'], ensure_ascii=False)}")
+    print(f"Entradas={diagnostics['opens']} cierres={len(state['trades']) - before_trades} stops={diagnostics['stops']}")
+    now = datetime.now(timezone.utc)
+    report_file = STATE_FILE.with_name("paper_run_reports.jsonl")
+    warnings = []
+    if report_file.exists():
+        try:
+            last_line = report_file.read_text(encoding="utf-8").splitlines()[-1]
+            previous = _parse_utc_datetime(json.loads(last_line)["time_utc"], "time_utc")
+            if (now - previous).total_seconds() > 7200:
+                warnings.append("Intervalo superior a dos horas desde el informe anterior.")
+        except (ValueError, KeyError, IndexError, OSError):
+            warnings.append("No se pudo interpretar el informe anterior.")
+    elif not offline:
+        warnings.append("Sin historial previo de informes de ejecución.")
+    report = {
+        "time_utc": now.isoformat(),
+        "last_available": candles[-1]["time"].isoformat() if candles else None,
+        "last_processed": state["last_processed_time"],
+        "downloaded": added, "processed": processed, "status": "WARNING" if warnings else "OK",
+        "warnings": warnings,
+        "signals": diagnostics, "closed": len(state["trades"]) - before_trades,
+        "capital": str(state["capital"]), "max_drawdown": str(state["max_drawdown"]),
+        "in_position": state["in_position"], "pending_entry": state["pending_entry"],
+        "pending_exit": state["pending_exit"],
+        "initial_capital": str(CFG.initial_capital),
+        "return_pct": str((state["capital"] / CFG.initial_capital - ONE) * 100),
+        "weekly_loss": str(state["weekly_loss"]),
+        "total_closed": len(state["trades"]),
+        "total_costs": str(sum((Decimal(t["costs"]) for t in state["trades"]), ZERO)),
+        "realized_profit": str(sum((max(ZERO, Decimal(t["net"])) for t in state["trades"]), ZERO)),
+        "realized_loss": str(sum((max(ZERO, -Decimal(t["net"])) for t in state["trades"]), ZERO)),
+    }
+    print("Estado:", report["status"], " | ".join(warnings))
+    if not offline:
+        with report_file.open("a", encoding="utf-8") as output:
+            output.write(json.dumps(report, ensure_ascii=False) + "\n")
     if candles:
         print(f"Última vela UTC: {candles[-1]['time'].isoformat()}")
     if events:
