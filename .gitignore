@@ -62,3 +62,4 @@ data/*
 !data/forward_validation_BTCUSDT_1h.csv
 !data/paper_trader_state.json
 !data/paper_trader_trades.csv
+!data/paper_run_reports.jsonl
